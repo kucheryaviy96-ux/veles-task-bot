@@ -1,0 +1,68 @@
+# Render Blueprint: один фоновий сервіс (бот) і диск, на якому лежить його база.
+# Значення з "sync: false" Render запитає під час створення; у репозиторій вони не потрапляють.
+services:
+  - type: worker
+    name: veles-task-bot
+    runtime: python
+    plan: 0.5c-512mb
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    disk:
+      name: bot-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DB_PATH
+        value: /var/data/bot.db
+
+      # Секрети
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ASANA_TOKEN
+        sync: false
+      # Ключ OpenAI для голосових; якщо його ще немає, впишіть прочерк: -
+      - key: STT_API_KEY
+        sync: false
+
+      # Поведінка
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-5-5
+      - key: DIGEST_TIMES
+        value: "19:00"
+      - key: BOT_TZ
+        value: Europe/Kyiv
+      - key: RETENTION_DAYS
+        value: "14"
+
+      # Розшифровка голосових
+      - key: STT_MODEL
+        value: gpt-transcribe
+      - key: STT_LANGUAGES
+        value: uk
+      - key: STT_KEYWORDS
+        value: "Козак Сіромаха, Байрак, Велес, Арія, Asana"
+      - key: STT_MAX_SECONDS
+        value: "600"
+
+      # Asana
+      - key: ASANA_WORKSPACE_GID
+        value: "1218788201167719"
+      - key: ASANA_PROJECT_PREFIX
+        value: SIROMAHA
+      - key: ASANA_MYKOLA_GID
+        value: "1206590948278720"
+      - key: ASANA_ARIYA_GID
+        value: "1218781253932754"
+      - key: ASANA_SET_ASSIGNEE
+        value: "true"
+
+      # Як людей називають у чатах (через кому)
+      - key: MYKOLA_ALIASES
+        value: "Микола, Mykola, Кучерявий"
+      - key: ARIYA_ALIASES
+        value: "Арія, Ariya, Анастасія, Anastasiia, CHERA"
